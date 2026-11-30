@@ -119,11 +119,17 @@ docker compose up -d --build && ./scripts/smoke_test.sh http://localhost:8000
 
 ## Requisitos mínimos do trabalho
 
-| Requisito | Exigido | Atual |
-|---|---|---|
-| Classes/arquivos | ≥ 10 | _contagem na issue #10_ |
-| Métodos/funções | ≥ 20 | _contagem na issue #10_ |
-| Testes automatizados | sim | unidade · integração · aceitação (BDD + desempenho) |
+<!-- requisitos:inicio -->
+| Requisito | Exigido | Atual | Situação |
+|---|---|---|---|
+| Arquivos `.py` em `src/` | ≥ 10 (classes **ou** arquivos) | 46 | ✔ |
+| Classes | ≥ 10 (classes **ou** arquivos) | 62 | ✔ |
+| Métodos/funções (total) | ≥ 20 | 145 | ✔ |
+| Métodos/funções **implementados** | ≥ 20 | 25 | ✔ |
+| Testes automatizados | sim | unidade · integração · aceitação (BDD + desempenho) | ✔ |
+
+_Gerado por `python scripts/contar_requisitos.py --atualizar-readme`. Stubs (`raise NotImplementedError`) e contratos de `Protocol` não contam como implementados._
+<!-- requisitos:fim -->
 
 ## Contribuindo
 
