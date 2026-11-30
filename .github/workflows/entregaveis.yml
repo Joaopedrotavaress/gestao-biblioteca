@@ -1,0 +1,72 @@
+# Gera os entregáveis da disciplina (PDF do Plano de GC + zip do repositório).
+# - Em PRs que alteram o plano: gera como artefato, para revisão do PDF.
+# - Em tags vX.Y.Z: gera e anexa à GitHub Release criada pelo pipeline.
+name: entregaveis
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/plano-gc/**"
+      - "docs/apresentacao/**"
+      - "scripts/gerar_entregaveis.sh"
+      - ".github/workflows/entregaveis.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gerar:
+    name: gerar-entregaveis
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Instalar pandoc e XeLaTeX
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            pandoc texlive-xetex texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended texlive-lang-portuguese lmodern fonts-dejavu > /dev/null
+          pandoc --version | head -1
+
+      - name: Gerar entregáveis
+        run: |
+          chmod +x scripts/gerar_entregaveis.sh
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            ./scripts/gerar_entregaveis.sh "${GITHUB_REF_NAME}"
+          else
+            ./scripts/gerar_entregaveis.sh
+          fi
+
+      - name: Publicar como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: entregaveis
+          path: dist/entregaveis/
+          if-no-files-found: error
+
+      - name: Anexar à GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A Release é criada pelo job release-stage do pipeline; aguarda até 30 min.
+          for i in $(seq 1 60); do
+            if gh release view "${GITHUB_REF_NAME}" > /dev/null 2>&1; then
+              gh release upload "${GITHUB_REF_NAME}" dist/entregaveis/* --clobber
+              echo "Entregáveis anexados à Release ${GITHUB_REF_NAME}"
+              exit 0
+            fi
+            echo "Release ${GITHUB_REF_NAME} ainda não existe (tentativa $i/60)"
+            sleep 30
+          done
+          echo "::error::Release ${GITHUB_REF_NAME} não foi criada a tempo pelo pipeline"
+          exit 1

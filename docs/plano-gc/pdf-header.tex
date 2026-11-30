@@ -1,0 +1,17 @@
+% Ajustes de layout do PDF do Plano de GC (usado por scripts/gerar_entregaveis.sh)
+\usepackage{etoolbox}
+% Blocos de código/diagramas em fonte menor para caber na largura da página
+\AtBeginEnvironment{verbatim}{\footnotesize}
+\AtBeginEnvironment{Shaded}{\footnotesize}
+% Tabelas um pouco mais compactas
+\AtBeginEnvironment{longtable}{\small}
+\setlength{\tabcolsep}{4pt}
+% Cabeçalho e rodapé
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Plano de Gerenciamento de Configuração}
+\fancyhead[R]{\small Gestão de Biblioteca}
+\fancyfoot[C]{\small\thepage}
+% Evita que trechos de código no texto ultrapassem a margem direita
+\AtBeginDocument{\sloppy}
