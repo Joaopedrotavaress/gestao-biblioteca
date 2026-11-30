@@ -20,26 +20,40 @@ Ou via Docker: `docker compose up --build`
 ## 2. Fluxo de trabalho (GitHub Flow)
 
 ```
-main (protegida, sempre implantável)
- ├── feature/<issue>-descricao-curta   ex.: feature/7-servico-emprestimo
- ├── fix/<issue>-descricao-curta       ex.: fix/31-multa-arredondamento
- ├── docs/<issue>-descricao-curta      ex.: docs/1-plano-gc
- ├── test/<issue>-descricao-curta      ex.: test/15-testes-servicos
- └── ci/<issue>-descricao-curta        ex.: ci/23-etapa-commit
+main (sempre implantável)
+ ├── feature/<issue>-descricao-curta   ex.: feature/12-servico-emprestimo
+ ├── fix/<issue>-descricao-curta       ex.: fix/40-multa-arredondamento
+ ├── docs/<issue>-descricao-curta      ex.: docs/6-plano-gc
+ ├── test/<issue>-descricao-curta      ex.: test/20-testes-servicos
+ ├── ci/<issue>-descricao-curta        ex.: ci/28-etapa-commit
+ └── chore/<issue>-descricao-curta     ex.: chore/release-v1.0.0
 ```
 
 1. Pegue uma issue do Project (mova para **In Progress**) e atribua a você.
 2. Crie a branch a partir da `main` atualizada: `git switch main && git pull && git switch -c feature/7-servico-emprestimo`.
 3. Faça commits pequenos seguindo **Conventional Commits**.
 4. Abra o PR para a `main` cedo (pode ser *draft*), com `Closes #<issue>` na descrição. Mova a issue para **Review**.
+   Se a issue **depende** de outra ainda aberta, declare isso na seção *Dependências* do template.
+   Nesse caso use `Refs #<issue>` (em vez de `Closes`) se a issue não ficar totalmente concluída.
 5. Para fazer merge, o PR precisa de:
    - ✅ **1 aprovação** de outro membro (CODEOWNERS sugere o revisor);
    - ✅ **CI verde** (job `commit-stage`);
    - ✅ branch atualizada com a `main`.
-6. Use **Squash and merge**; a mensagem final do squash também segue Conventional Commits.
-7. Apague a branch após o merge.
+6. O merge é sempre **Squash and merge** (as outras opções estão desabilitadas). O título do
+   commit final é o título do PR, então o título do PR **deve** seguir Conventional Commits.
+7. A branch é apagada automaticamente após o merge.
 
-Não há push direto nem force push na `main`.
+> **Atenção:** por decisão registrada na [SM #32](https://github.com/gustavoprehl/gestao-biblioteca/issues/32),
+> a `main` **não** tem *branch protection* técnica. As regras acima valem por acordo da equipe:
+> **nunca** faça push direto nem force push na `main`, e não faça merge do seu próprio PR
+> sem a aprovação de outro membro. O pipeline continua bloqueando a implantação de código quebrado.
+
+### Revisando um PR
+
+* Confira se os critérios de aceite da issue foram atendidos e se há testes.
+* Rode localmente quando fizer sentido (`git fetch && git switch <branch>`).
+* Use **Approve** apenas quando o PR puder ir para a `main` como está; caso contrário, **Request changes**.
+* Prazo de revisão combinado: **até 12 h** depois do pedido (a entrega é em 06/12).
 
 ## 3. Conventional Commits
 

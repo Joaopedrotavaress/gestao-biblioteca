@@ -3,6 +3,12 @@
 <!-- O que muda e por quê. -->
 
 Closes #
+<!-- Use "Refs #N" se o PR não conclui a issue por completo. -->
+
+## Dependências
+
+<!-- Issues/PRs que precisam entrar antes deste, ou que bloqueiam parte dos critérios de aceite.
+     Ex.: "depende de #11 (entidades)". Escreva "Nenhuma" se não houver. -->
 
 ## Tipo de mudança
 
