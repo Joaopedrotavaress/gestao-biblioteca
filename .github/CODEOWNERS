@@ -1,0 +1,35 @@
+# Revisores sugeridos automaticamente por área (Plano de GC — papéis e responsabilidades).
+# A última regra que casar com o arquivo prevalece.
+
+*                           @gustavoprehl
+
+# Gerência de Configuração
+/docs/plano-gc/             @gustavoprehl
+/CHANGELOG.md               @gustavoprehl
+/CONTRIBUTING.md            @gustavoprehl
+/.github/CODEOWNERS         @gustavoprehl
+/.github/ISSUE_TEMPLATE/    @gustavoprehl
+
+# Backend — domínio e serviços (M2)
+/src/biblioteca/domain/       @bacelete @gustavoprehl
+/src/biblioteca/services/     @bacelete @gustavoprehl
+
+# Backend — API e persistência (M3)
+/src/biblioteca/api/          @ArtMix532 @gustavoprehl
+/src/biblioteca/infra/        @ArtMix532 @gustavoprehl
+/src/biblioteca/repositories/ @ArtMix532 @gustavoprehl
+
+# Testes de unidade e integração (M4) — TODO(#2): adicionar login do M4
+/tests/unit/                  @gustavoprehl
+/tests/integration/           @gustavoprehl
+/tests/conftest.py            @gustavoprehl
+
+# Testes de aceitação (M5)
+/tests/acceptance/            @Joaopedrotavaress @gustavoprehl
+/docs/apresentacao/           @Joaopedrotavaress @gustavoprehl
+
+# DevOps (M6)
+/.github/workflows/           @kaiomayer @gustavoprehl
+/Dockerfile                   @kaiomayer @gustavoprehl
+/docker-compose.yml           @kaiomayer @gustavoprehl
+/scripts/                     @kaiomayer @gustavoprehl

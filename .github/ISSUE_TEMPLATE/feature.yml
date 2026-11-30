@@ -1,0 +1,34 @@
+name: ✨ Funcionalidade / tarefa
+description: Nova funcionalidade ou tarefa planejada
+title: "[Área] "
+labels: []
+body:
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto
+      description: Por que esta tarefa existe? Qual problema resolve?
+    validations:
+      required: true
+  - type: textarea
+    id: tarefas
+    attributes:
+      label: Tarefas
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: aceite
+    attributes:
+      label: Critérios de aceite
+      description: Condições verificáveis para considerar a issue concluída.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: input
+    id: dependencias
+    attributes:
+      label: Dependências
+      placeholder: "depende de #x"

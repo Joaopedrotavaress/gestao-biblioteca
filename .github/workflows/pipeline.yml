@@ -1,0 +1,245 @@
+# Pipeline de implantação: commit → aceitação → lançamento
+# Disparado a cada push na main (e em tags vX.Y.Z). Em PRs roda só a etapa de commit.
+name: pipeline
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  PYTHON_VERSION: "3.12"
+  IMAGE_NAME: ghcr.io/${{ github.repository }}
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # ETAPA DE COMMIT: build + análise estática + testes de unidade e integração
+  # ---------------------------------------------------------------------------
+  commit-stage:
+    name: commit-stage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint (ruff)
+        run: |
+          ruff check . --output-format=github
+          ruff format --check .
+
+      - name: Verificação de tipos (mypy)
+        run: mypy
+
+      - name: Build (wheel + sdist)
+        run: python -m build
+
+      - name: Testes de unidade e integração (cobertura >= 70%)
+        run: |
+          mkdir -p reports
+          pytest -m "unit or integration" \
+            --cov --cov-report=term-missing --cov-report=xml:reports/coverage.xml \
+            --cov-report=html:reports/htmlcov --cov-fail-under=70 \
+            --junitxml=reports/junit-commit.xml
+
+      - name: Resumo da cobertura
+        if: always()
+        run: |
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import xml.etree.ElementTree as ET, pathlib
+          p = pathlib.Path("reports/coverage.xml")
+          if p.exists():
+              rate = float(ET.parse(p).getroot().get("line-rate")) * 100
+              print(f"### Cobertura de linhas: {rate:.1f}% (mínimo 70%)")
+          EOF
+
+      - name: Publicar artefatos (wheel)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+      - name: Publicar relatórios (cobertura + JUnit)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-commit
+          path: reports/
+
+  # ---------------------------------------------------------------------------
+  # ETAPA DE TESTE DE ACEITAÇÃO: imagem Docker + BDD + desempenho
+  # ---------------------------------------------------------------------------
+  acceptance-stage:
+    name: acceptance-stage
+    needs: commit-stage
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      BASE_URL: http://localhost:8000
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Instalar dependências de teste
+        run: pip install -e ".[dev]"
+
+      - name: Build da imagem Docker
+        run: docker build --build-arg GIT_SHA=${{ github.sha }} -t biblioteca:candidate .
+
+      - name: Subir container
+        run: docker run -d --name biblioteca -p 8000:8000 biblioteca:candidate
+
+      - name: Aguardar healthcheck
+        run: |
+          for i in $(seq 1 30); do
+            state=$(docker inspect --format '{{.State.Health.Status}}' biblioteca)
+            echo "tentativa $i: $state"
+            [ "$state" = "healthy" ] && exit 0
+            sleep 2
+          done
+          docker logs biblioteca
+          exit 1
+
+      - name: Testes de aceitação (funcional BDD + não funcional)
+        run: |
+          mkdir -p reports
+          pytest -m acceptance -v --junitxml=reports/junit-acceptance.xml
+
+      - name: Logs do container
+        if: always()
+        run: docker logs biblioteca || true
+
+      - name: Exportar imagem aprovada
+        run: docker save biblioteca:candidate | gzip > image.tar.gz
+
+      - name: Publicar imagem aprovada
+        uses: actions/upload-artifact@v4
+        with:
+          name: image
+          path: image.tar.gz
+          retention-days: 3
+
+      - name: Publicar relatório de aceitação
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-acceptance
+          path: reports/
+
+  # ---------------------------------------------------------------------------
+  # ETAPA DE LANÇAMENTO: GHCR + deploy no Render + smoke test + GitHub Release
+  # ---------------------------------------------------------------------------
+  release-stage:
+    name: release-stage
+    needs: acceptance-stage
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.RENDER_APP_URL }}
+    permissions:
+      contents: write
+      packages: write
+    concurrency:
+      group: release-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar imagem aprovada
+        uses: actions/download-artifact@v4
+        with:
+          name: image
+
+      - name: Carregar e marcar a imagem
+        id: tags
+        run: |
+          gunzip -c image.tar.gz | docker load
+          SHORT_SHA="${GITHUB_SHA::7}"
+          TAGS="${IMAGE_NAME}:sha-${SHORT_SHA}"
+          if [[ "${GITHUB_REF}" == refs/heads/main ]]; then
+            TAGS="${TAGS} ${IMAGE_NAME}:latest"
+          fi
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAGS="${TAGS} ${IMAGE_NAME}:${GITHUB_REF_NAME}"
+          fi
+          for t in $TAGS; do docker tag biblioteca:candidate "$t"; done
+          echo "tags=${TAGS}" >> "$GITHUB_OUTPUT"
+          echo "deploy_image=${IMAGE_NAME}:sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Login no GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publicar imagem no GHCR
+        run: for t in ${{ steps.tags.outputs.tags }}; do docker push "$t"; done
+
+      - name: Deploy no Render
+        id: deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "${RENDER_DEPLOY_HOOK_URL}" ]; then
+            echo "::warning::Secret RENDER_DEPLOY_HOOK_URL não configurado — deploy no Render ignorado."
+            echo "deployed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          chmod +x scripts/deploy.sh
+          ./scripts/deploy.sh "${{ steps.tags.outputs.deploy_image }}"
+          echo "deployed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test em produção
+        if: steps.deploy.outputs.deployed == 'true' && vars.RENDER_APP_URL != ''
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+          TIMEOUT_SECONDS: "900"
+        run: |
+          chmod +x scripts/smoke_test.sh
+          ./scripts/smoke_test.sh "${{ vars.RENDER_APP_URL }}"
+
+      - name: Criar GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --verify-tag
+
+      - name: Resumo
+        run: |
+          {
+            echo "### Lançamento"
+            echo "Imagens publicadas:"
+            for t in ${{ steps.tags.outputs.tags }}; do echo "- \`$t\`"; done
+            echo "Deploy no Render: ${{ steps.deploy.outputs.deployed }}"
+          } >> "$GITHUB_STEP_SUMMARY"

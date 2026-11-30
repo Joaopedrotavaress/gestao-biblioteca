@@ -1,0 +1,31 @@
+# Implantação local alternativa ao Render:  docker compose up --build
+services:
+  api:
+    build:
+      context: .
+      args:
+        GIT_SHA: ${GIT_SHA:-local}
+    image: gestao-biblioteca:local
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: development
+      LOG_LEVEL: INFO
+      # Postgres opcional: descomente o serviço "db" abaixo e use:
+      # DATABASE_URL: postgresql+psycopg://biblioteca:biblioteca@db:5432/biblioteca
+    volumes:
+      - biblioteca-data:/app/data
+    restart: unless-stopped
+
+  # db:
+  #   image: postgres:16-alpine
+  #   environment:
+  #     POSTGRES_USER: biblioteca
+  #     POSTGRES_PASSWORD: biblioteca
+  #     POSTGRES_DB: biblioteca
+  #   volumes:
+  #     - pg-data:/var/lib/postgresql/data
+
+volumes:
+  biblioteca-data:
+  # pg-data:

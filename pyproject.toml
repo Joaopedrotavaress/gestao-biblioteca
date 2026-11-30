@@ -1,0 +1,111 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gestao-biblioteca"
+dynamic = ["version"]
+description = "API de Gestão de Biblioteca — trabalho de Gerência de Configuração e Evolução de Software (PUC Minas)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "Framework :: FastAPI",
+    "Private :: Do Not Upload",
+]
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "sqlalchemy>=2.0.30",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+]
+
+[project.optional-dependencies]
+# Banco Postgres opcional (DATABASE_URL=postgresql+psycopg://...)
+postgres = ["psycopg[binary]>=3.2"]
+# Ferramentas de desenvolvimento, qualidade e testes
+dev = [
+    "pytest>=8.2",
+    "pytest-cov>=5.0",
+    "pytest-bdd>=7.2",
+    "httpx>=0.27",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pre-commit>=3.7",
+    "build>=1.2",
+]
+# Teste de carga exploratório com Locust (opcional, fora do pipeline)
+perf = ["locust>=2.29"]
+
+[project.scripts]
+biblioteca = "biblioteca.main:run"
+
+[tool.hatch.version]
+path = "src/biblioteca/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/biblioteca"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/biblioteca", "README.md", "LICENSE", "CHANGELOG.md"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "N",        # pep8-naming
+    "UP",       # pyupgrade
+    "B",        # bugbear
+    "SIM",      # simplify
+    "PT",       # pytest-style
+    "RUF",      # regras do próprio ruff
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["N802"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
+mypy_path = "src"
+explicit_package_bases = true
+plugins = ["pydantic.mypy"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["-ra", "--strict-markers", "--import-mode=importlib"]
+markers = [
+    "unit: testes de unidade (domínio e serviços, sem I/O)",
+    "integration: testes de integração (API + banco SQLite em memória)",
+    "acceptance: testes de aceitação (BDD funcional e não funcional), rodam contra BASE_URL",
+]
+bdd_features_base_dir = "tests/acceptance/features"
+
+# ---------------------------------------------------------------- coverage
+[tool.coverage.run]
+source = ["biblioteca"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 70
+show_missing = true
+exclude_also = [
+    # Stubs do esqueleto: deixam de ser excluídos assim que implementados
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "^\\s*\\.\\.\\.$",
+]

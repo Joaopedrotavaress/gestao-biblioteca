@@ -1,0 +1,51 @@
+name: 🔁 Solicitação de Mudança
+description: Alteração em item de configuração já baselinado (requisito, arquitetura, pipeline, plano de GC)
+title: "[SM] "
+labels: [gc]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Conforme o **Plano de GC – Controle de Mudanças**, esta solicitação deve ser avaliada
+        pelo CCB (Gerente de Configuração + 1 membro da área afetada) antes da implementação.
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição da mudança
+    validations:
+      required: true
+  - type: textarea
+    id: justificativa
+    attributes:
+      label: Justificativa
+    validations:
+      required: true
+  - type: checkboxes
+    id: itens
+    attributes:
+      label: Itens de configuração afetados
+      options:
+        - label: Código-fonte (src/)
+        - label: Testes (tests/)
+        - label: Pipeline / Docker (.github/, Dockerfile)
+        - label: Documentação (README, Plano de GC, ADR)
+        - label: Dependências (pyproject.toml)
+  - type: textarea
+    id: impacto
+    attributes:
+      label: Análise de impacto
+      description: Esforço estimado, riscos, efeito em prazos e em outras issues.
+    validations:
+      required: true
+  - type: dropdown
+    id: prioridade
+    attributes:
+      label: Prioridade
+      options: [alta, média, baixa]
+    validations:
+      required: true
+  - type: dropdown
+    id: decisao
+    attributes:
+      label: Decisão do CCB (preenchido pelo Gerente de Configuração)
+      options: [Pendente, Aprovada, Rejeitada, Adiada]
