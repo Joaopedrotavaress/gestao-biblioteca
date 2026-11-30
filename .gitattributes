@@ -1,0 +1,8 @@
+# Finais de linha LF em todos os arquivos de texto (evita diffs de arquivo inteiro entre Windows e Linux)
+* text=auto eol=lf
+
+*.sh text eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.zip binary
