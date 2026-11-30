@@ -2,7 +2,7 @@
 
 Critério: p95 da latência de ``GET /health`` abaixo de 500 ms em 50 requisições.
 
-TODO(#20): estender para endpoints de negócio (``GET /livros``,
+TODO(#25): estender para endpoints de negócio (``GET /livros``,
 ``POST /emprestimos``) e documentar o resultado no Plano de GC.
 """
 

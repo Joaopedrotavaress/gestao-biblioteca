@@ -20,7 +20,7 @@ pipeline de implantação contínua: **commit → aceitação → lançamento**.
 | @gustavoprehl | M1 — Gerente de Configuração / Líder |
 | @bacelete | M2 — Dev Backend: domínio e serviços |
 | @ArtMix532 | M3 — Dev Backend: API e persistência |
-| _a confirmar_ | M4 — QA: testes de unidade e integração |
+| @MateusRodrigu | M4 — QA: testes de unidade e integração |
 | @Joaopedrotavaress | M5 — QA: testes de aceitação |
 | @kaiomayer | M6 — DevOps: Docker, CI/CD e implantação |
 
@@ -121,8 +121,8 @@ docker compose up -d --build && ./scripts/smoke_test.sh http://localhost:8000
 
 | Requisito | Exigido | Atual |
 |---|---|---|
-| Classes/arquivos | ≥ 10 | _contagem na issue #5_ |
-| Métodos/funções | ≥ 20 | _contagem na issue #5_ |
+| Classes/arquivos | ≥ 10 | _contagem na issue #10_ |
+| Métodos/funções | ≥ 20 | _contagem na issue #10_ |
 | Testes automatizados | sim | unidade · integração · aceitação (BDD + desempenho) |
 
 ## Contribuindo

@@ -1,6 +1,6 @@
 # Apresentação (máx. 10 min)
 
-TODO(#21): montar os slides e exportar para `docs/apresentacao/apresentacao.pdf`.
+TODO(#26): montar os slides e exportar para `docs/apresentacao/apresentacao.pdf`.
 
 ## Roteiro sugerido (≈ 10 slides, ~1 min cada)
 

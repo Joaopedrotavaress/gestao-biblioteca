@@ -32,25 +32,25 @@ class ReservaService:
 
     def reservar(self, usuario_id: int, livro_id: int) -> Reserva:
         """Entra na fila do livro (``ReservaInvalidaError`` se violar as regras)."""
-        # TODO(#8)
+        # TODO(#13)
         raise NotImplementedError
 
     def cancelar(self, reserva_id: int) -> Reserva:
         """Cancela uma reserva ativa."""
-        # TODO(#8)
+        # TODO(#13)
         raise NotImplementedError
 
     def proxima_da_fila(self, livro_id: int) -> Reserva | None:
         """Primeira reserva ativa do livro, ou ``None``."""
-        # TODO(#8)
+        # TODO(#13)
         raise NotImplementedError
 
     def pode_emprestar(self, usuario_id: int, livro_id: int) -> bool:
         """``True`` se não há fila ou se o usuário é o primeiro dela."""
-        # TODO(#8)
+        # TODO(#13)
         raise NotImplementedError
 
     def atender(self, usuario_id: int, livro_id: int) -> None:
         """Marca a reserva do usuário como atendida quando ele efetiva o empréstimo."""
-        # TODO(#8)
+        # TODO(#13)
         raise NotImplementedError

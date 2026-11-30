@@ -1,6 +1,6 @@
 """DTOs de livros e autores.
 
-TODO(#12): adicionar exemplos (``json_schema_extra``) para o OpenAPI e
+TODO(#17): adicionar exemplos (``json_schema_extra``) para o OpenAPI e
 métodos de conversão a partir das entidades de domínio.
 """
 

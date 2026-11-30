@@ -1,6 +1,6 @@
 # language: pt
-# TODO(#18): detalhar os cenários e remover a tag @pendente quando a API estiver pronta.
-# TODO(#19): implementar os passos em tests/acceptance/steps/.
+# TODO(#23): detalhar os cenários e remover a tag @pendente quando a API estiver pronta.
+# TODO(#24): implementar os passos em tests/acceptance/steps/.
 @pendente
 Funcionalidade: Empréstimo e devolução de livros
   Como usuário da biblioteca

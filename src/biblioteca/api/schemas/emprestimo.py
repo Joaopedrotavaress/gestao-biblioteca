@@ -1,6 +1,6 @@
 """DTOs de empréstimos, reservas e multas.
 
-TODO(#12): exemplos para o OpenAPI.
+TODO(#17): exemplos para o OpenAPI.
 """
 
 from datetime import date

@@ -43,7 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.session_factory = build_session_factory(engine)
 
-    # TODO(#13): registrar handlers de exceções de domínio, logging estruturado e seed.
+    # TODO(#18): registrar handlers de exceções de domínio, logging estruturado e seed.
     app.add_exception_handler(NotImplementedError, _nao_implementado_handler)
 
     app.include_router(health.router)

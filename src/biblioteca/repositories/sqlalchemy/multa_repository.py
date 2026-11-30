@@ -13,25 +13,25 @@ class SqlAlchemyMultaRepository:
 
     def adicionar(self, multa: Multa) -> Multa:
         """Persiste a multa."""
-        # TODO(#11)
+        # TODO(#16)
         raise NotImplementedError
 
     def obter_por_id(self, multa_id: int) -> Multa | None:
         """Busca por id."""
-        # TODO(#11)
+        # TODO(#16)
         raise NotImplementedError
 
     def listar_por_usuario(self, usuario_id: int) -> list[Multa]:
         """Todas as multas do usuário."""
-        # TODO(#11)
+        # TODO(#16)
         raise NotImplementedError
 
     def listar_pendentes_por_usuario(self, usuario_id: int) -> list[Multa]:
         """Multas ainda não pagas do usuário."""
-        # TODO(#11)
+        # TODO(#16)
         raise NotImplementedError
 
     def atualizar(self, multa: Multa) -> Multa:
         """Atualiza (pagamento)."""
-        # TODO(#11)
+        # TODO(#16)
         raise NotImplementedError

@@ -3,7 +3,7 @@
 Os modelos são separados das entidades de domínio: os repositórios fazem o
 mapeamento modelo <-> entidade, mantendo o domínio livre de dependência do ORM.
 
-TODO(#10): completar colunas, relacionamentos (livro_autor N:N), constraints
+TODO(#15): completar colunas, relacionamentos (livro_autor N:N), constraints
 (ISBN e e-mail únicos) e índices.
 """
 

@@ -55,6 +55,6 @@ def check_connection(engine: Engine) -> bool:
 
 def init_db(engine: Engine) -> None:
     """Cria as tabelas a partir dos modelos ORM."""
-    # TODO(#10): Base.metadata.create_all(engine) após definir os modelos;
+    # TODO(#15): Base.metadata.create_all(engine) após definir os modelos;
     # chamar a partir de create_app (ou de um lifespan).
     raise NotImplementedError

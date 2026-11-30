@@ -1,10 +1,10 @@
 """Exceções de negócio.
 
-Todas herdam de :class:`DomainError`. A camada de API (issue #13) mapeia cada
+Todas herdam de :class:`DomainError`. A camada de API (issue #18) mapeia cada
 tipo para um status HTTP (ex.: ``RecursoNaoEncontradoError`` -> 404,
 ``RegraDeNegocioError`` -> 409/422).
 
-TODO(#9): revisar mensagens, adicionar códigos de erro estáveis e documentar
+TODO(#14): revisar mensagens, adicionar códigos de erro estáveis e documentar
 em ``docs/casos-de-uso.md`` quais casos de uso lançam cada exceção.
 """
 

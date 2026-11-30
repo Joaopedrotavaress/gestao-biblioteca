@@ -1,6 +1,6 @@
 """DTOs de usuários.
 
-TODO(#12): exemplos para o OpenAPI.
+TODO(#17): exemplos para o OpenAPI.
 """
 
 from pydantic import BaseModel, ConfigDict, Field

@@ -25,15 +25,15 @@ class Reserva:
 
     def esta_ativa(self) -> bool:
         """``True`` se a reserva ainda aguarda na fila."""
-        # TODO(#8)
+        # TODO(#13)
         raise NotImplementedError
 
     def atender(self) -> None:
         """Marca como atendida; só reservas ativas podem ser atendidas."""
-        # TODO(#8)
+        # TODO(#13)
         raise NotImplementedError
 
     def cancelar(self) -> None:
         """Marca como cancelada; só reservas ativas podem ser canceladas."""
-        # TODO(#8)
+        # TODO(#13)
         raise NotImplementedError

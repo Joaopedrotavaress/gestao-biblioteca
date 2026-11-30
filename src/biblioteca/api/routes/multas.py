@@ -11,5 +11,5 @@ router = APIRouter(prefix="/multas", tags=["multas"])
 @router.post("/{multa_id}/pagamento", response_model=MultaRead)
 def pagar_multa(multa_id: int, service: MultaServiceDep) -> MultaRead:
     """Registra o pagamento de uma multa."""
-    # TODO(#12)
+    # TODO(#17)
     raise NotImplementedError

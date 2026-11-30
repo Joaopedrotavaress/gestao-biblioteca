@@ -23,25 +23,25 @@ class MultaService:
 
     def calcular_valor(self, dias_atraso: int) -> Decimal:
         """``dias_atraso * multa_diaria`` limitado a ``multa_maxima``; 0 se sem atraso."""
-        # TODO(#8)
+        # TODO(#13)
         raise NotImplementedError
 
     def gerar_para_emprestimo(self, emprestimo: Emprestimo) -> Multa | None:
         """Gera e persiste a multa se o empréstimo foi devolvido com atraso."""
-        # TODO(#8)
+        # TODO(#13)
         raise NotImplementedError
 
     def pagar(self, multa_id: int) -> Multa:
         """Quita a multa (``RecursoNaoEncontradoError`` se não existir)."""
-        # TODO(#8)
+        # TODO(#13)
         raise NotImplementedError
 
     def possui_pendencias(self, usuario_id: int) -> bool:
         """``True`` se o usuário tem alguma multa não paga."""
-        # TODO(#8)
+        # TODO(#13)
         raise NotImplementedError
 
     def listar_do_usuario(self, usuario_id: int) -> list[Multa]:
         """Todas as multas do usuário."""
-        # TODO(#8)
+        # TODO(#13)
         raise NotImplementedError

@@ -4,9 +4,9 @@ Os serviços dependem **apenas** destes protocolos (Inversão de Dependência).
 Há duas implementações:
 
 * ``repositories/sqlalchemy/*`` — produção e testes de integração;
-* repositórios *fake* em memória — testes de unidade (issue #14).
+* repositórios *fake* em memória — testes de unidade (issue #19).
 
-TODO(#11): revisar assinaturas junto com M2 (serviços) e M4 (fakes).
+TODO(#16): revisar assinaturas junto com M2 (serviços) e M4 (fakes).
 """
 
 from typing import Protocol

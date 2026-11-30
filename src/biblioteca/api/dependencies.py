@@ -45,25 +45,25 @@ SessionDep = Annotated[Session, Depends(get_session)]
 
 def get_livro_service(session: SessionDep) -> LivroService:
     """Monta ``LivroService`` com repositórios SQLAlchemy."""
-    # TODO(#12)
+    # TODO(#17)
     raise NotImplementedError
 
 
 def get_usuario_service(session: SessionDep) -> UsuarioService:
     """Monta ``UsuarioService``."""
-    # TODO(#12)
+    # TODO(#17)
     raise NotImplementedError
 
 
 def get_multa_service(session: SessionDep, settings: SettingsDep) -> MultaService:
     """Monta ``MultaService`` com a política derivada de ``Settings``."""
-    # TODO(#12)
+    # TODO(#17)
     raise NotImplementedError
 
 
 def get_reserva_service(session: SessionDep) -> ReservaService:
     """Monta ``ReservaService``."""
-    # TODO(#12)
+    # TODO(#17)
     raise NotImplementedError
 
 
@@ -74,7 +74,7 @@ def get_emprestimo_service(
     reservas: Annotated[ReservaService, Depends(get_reserva_service)],
 ) -> EmprestimoService:
     """Monta ``EmprestimoService`` com seus colaboradores."""
-    # TODO(#12)
+    # TODO(#17)
     raise NotImplementedError
 
 

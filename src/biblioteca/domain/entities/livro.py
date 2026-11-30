@@ -20,15 +20,15 @@ class Livro:
 
     def esta_disponivel(self) -> bool:
         """``True`` se houver pelo menos um exemplar disponível."""
-        # TODO(#6)
+        # TODO(#11)
         raise NotImplementedError
 
     def retirar_exemplar(self) -> None:
         """Decrementa os disponíveis; levanta ``LivroIndisponivelError`` se zero."""
-        # TODO(#6)
+        # TODO(#11)
         raise NotImplementedError
 
     def devolver_exemplar(self) -> None:
         """Incrementa os disponíveis sem ultrapassar ``exemplares_total``."""
-        # TODO(#6)
+        # TODO(#11)
         raise NotImplementedError

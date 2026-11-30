@@ -6,7 +6,7 @@ from pydantic import BaseModel
 class ErroResponse(BaseModel):
     """Corpo das respostas 4xx/5xx de negócio.
 
-    TODO(#13): usar nos handlers globais e declarar em ``responses=`` das rotas.
+    TODO(#18): usar nos handlers globais e declarar em ``responses=`` das rotas.
     """
 
     codigo: str

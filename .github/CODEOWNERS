@@ -19,10 +19,10 @@
 /src/biblioteca/infra/        @ArtMix532 @gustavoprehl
 /src/biblioteca/repositories/ @ArtMix532 @gustavoprehl
 
-# Testes de unidade e integração (M4) — TODO(#2): adicionar login do M4
-/tests/unit/                  @gustavoprehl
-/tests/integration/           @gustavoprehl
-/tests/conftest.py            @gustavoprehl
+# Testes de unidade e integração (M4)
+/tests/unit/                  @MateusRodrigu @gustavoprehl
+/tests/integration/           @MateusRodrigu @gustavoprehl
+/tests/conftest.py            @MateusRodrigu @gustavoprehl
 
 # Testes de aceitação (M5)
 /tests/acceptance/            @Joaopedrotavaress @gustavoprehl

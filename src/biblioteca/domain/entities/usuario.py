@@ -25,15 +25,15 @@ class Usuario:
 
     def limite_emprestimos(self, limite_base: int) -> int:
         """Limite de empréstimos simultâneos (professor: dobro do limite base)."""
-        # TODO(#6)
+        # TODO(#11)
         raise NotImplementedError
 
     def prazo_dias(self, prazo_base: int) -> int:
         """Prazo de devolução em dias (professor: dobro do prazo base)."""
-        # TODO(#6)
+        # TODO(#11)
         raise NotImplementedError
 
     def desativar(self) -> None:
         """Marca o usuário como inativo (não pode mais pegar emprestado)."""
-        # TODO(#6)
+        # TODO(#11)
         raise NotImplementedError

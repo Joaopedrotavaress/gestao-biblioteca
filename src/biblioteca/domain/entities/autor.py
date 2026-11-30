@@ -13,5 +13,5 @@ class Autor:
 
     def nome_citacao(self) -> str:
         """Retorna o nome no formato de citação ABNT: ``SOBRENOME, Prenomes``."""
-        # TODO(#6)
+        # TODO(#11)
         raise NotImplementedError

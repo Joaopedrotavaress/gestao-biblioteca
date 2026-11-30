@@ -13,25 +13,25 @@ class SqlAlchemyEmprestimoRepository:
 
     def adicionar(self, emprestimo: Emprestimo) -> Emprestimo:
         """Persiste o empréstimo."""
-        # TODO(#11)
+        # TODO(#16)
         raise NotImplementedError
 
     def obter_por_id(self, emprestimo_id: int) -> Emprestimo | None:
         """Busca por id."""
-        # TODO(#11)
+        # TODO(#16)
         raise NotImplementedError
 
     def listar_ativos_por_usuario(self, usuario_id: int) -> list[Emprestimo]:
         """Empréstimos ainda não devolvidos do usuário."""
-        # TODO(#11)
+        # TODO(#16)
         raise NotImplementedError
 
     def contar_ativos_por_usuario(self, usuario_id: int) -> int:
         """Quantidade de empréstimos ativos (para a regra de limite)."""
-        # TODO(#11)
+        # TODO(#16)
         raise NotImplementedError
 
     def atualizar(self, emprestimo: Emprestimo) -> Emprestimo:
         """Atualiza (devolução/renovação)."""
-        # TODO(#11)
+        # TODO(#16)
         raise NotImplementedError

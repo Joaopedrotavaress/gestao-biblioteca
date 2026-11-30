@@ -12,20 +12,20 @@ class UsuarioService:
 
     def cadastrar(self, nome: str, email: str, tipo: TipoUsuario = TipoUsuario.ALUNO) -> Usuario:
         """Cadastra usuário com e-mail válido e único (``DuplicidadeError``)."""
-        # TODO(#9)
+        # TODO(#14)
         raise NotImplementedError
 
     def obter(self, usuario_id: int) -> Usuario:
         """Retorna o usuário ou levanta ``RecursoNaoEncontradoError``."""
-        # TODO(#9)
+        # TODO(#14)
         raise NotImplementedError
 
     def listar(self) -> list[Usuario]:
         """Lista os usuários."""
-        # TODO(#9)
+        # TODO(#14)
         raise NotImplementedError
 
     def desativar(self, usuario_id: int) -> Usuario:
         """Desativa o usuário (não pode ter empréstimos ativos)."""
-        # TODO(#9)
+        # TODO(#14)
         raise NotImplementedError

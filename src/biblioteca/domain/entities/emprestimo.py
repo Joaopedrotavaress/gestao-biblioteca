@@ -27,20 +27,20 @@ class Emprestimo:
 
     def esta_atrasado(self, hoje: date) -> bool:
         """``True`` se a data de referência é posterior à data prevista de devolução."""
-        # TODO(#6)
+        # TODO(#11)
         raise NotImplementedError
 
     def dias_atraso(self, hoje: date) -> int:
         """Dias de atraso na data de referência (0 se em dia)."""
-        # TODO(#6)
+        # TODO(#11)
         raise NotImplementedError
 
     def registrar_devolucao(self, data: date) -> None:
         """Encerra o empréstimo; levanta ``EmprestimoJaDevolvidoError`` se já encerrado."""
-        # TODO(#6)
+        # TODO(#11)
         raise NotImplementedError
 
     def renovar(self, dias: int, max_renovacoes: int) -> None:
         """Estende a data prevista, respeitando o máximo de renovações."""
-        # TODO(#6)
+        # TODO(#11)
         raise NotImplementedError

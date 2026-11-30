@@ -3,7 +3,7 @@
 Os testes são marcados automaticamente pelo diretório (``unit``,
 ``integration``, ``acceptance``), permitindo ``pytest -m unit`` etc.
 
-TODO(#14): adicionar factories (livro_factory, usuario_factory...),
+TODO(#19): adicionar factories (livro_factory, usuario_factory...),
 repositórios fake em memória que implementem os Protocols de
 ``biblioteca.repositories.interfaces`` e um relógio fixo.
 """

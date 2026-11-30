@@ -16,13 +16,13 @@ class ISBN:
 
     def __post_init__(self) -> None:
         """Normaliza e valida o ISBN."""
-        # TODO(#6): normalizar (remover hífens/espaços) com object.__setattr__ e validar.
+        # TODO(#11): normalizar (remover hífens/espaços) com object.__setattr__ e validar.
         raise NotImplementedError
 
     @staticmethod
     def calcular_digito_verificador(doze_digitos: str) -> int:
         """Calcula o dígito verificador do ISBN-13 (pesos alternados 1 e 3, módulo 10)."""
-        # TODO(#6)
+        # TODO(#11)
         raise NotImplementedError
 
     def __str__(self) -> str:
@@ -41,13 +41,13 @@ class Email:
 
         Levanta :class:`~biblioteca.domain.exceptions.EmailInvalidoError`.
         """
-        # TODO(#6)
+        # TODO(#11)
         raise NotImplementedError
 
     @property
     def dominio(self) -> str:
         """Parte após o ``@``."""
-        # TODO(#6)
+        # TODO(#11)
         raise NotImplementedError
 
     def __str__(self) -> str:

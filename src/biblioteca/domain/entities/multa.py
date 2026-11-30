@@ -18,10 +18,10 @@ class Multa:
 
     def esta_paga(self) -> bool:
         """``True`` se já foi quitada."""
-        # TODO(#8)
+        # TODO(#13)
         raise NotImplementedError
 
     def pagar(self, data: date) -> None:
         """Registra o pagamento; levanta ``RegraDeNegocioError`` se já paga."""
-        # TODO(#8)
+        # TODO(#13)
         raise NotImplementedError
