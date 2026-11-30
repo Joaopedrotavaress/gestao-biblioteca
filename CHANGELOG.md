@@ -7,6 +7,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ## [Unreleased]
 
+### Adicionado
+
+- `scripts/release.py` para automatizar o processo de release (`status`, `preparar`, `tag`), com testes de unidade.
+
 ## [0.1.0] - 2026-11-30
 
 ### Adicionado
