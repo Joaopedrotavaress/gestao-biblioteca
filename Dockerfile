@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------- Estágio 1: build do wheel ----------
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 
 WORKDIR /build
 RUN pip install --no-cache-dir build
@@ -10,7 +10,7 @@ COPY src ./src
 RUN python -m build --wheel --outdir /dist
 
 # ---------- Estágio 2: imagem de execução ----------
-FROM python:3.12-slim AS runtime
+FROM python:3.15-slim AS runtime
 
 ARG GIT_SHA=dev
 LABEL org.opencontainers.image.title="gestao-biblioteca" \
