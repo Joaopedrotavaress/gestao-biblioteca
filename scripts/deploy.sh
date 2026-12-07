@@ -17,7 +17,7 @@ set -euo pipefail
 IMAGE="${1:-}"
 
 if [[ -z "${RENDER_DEPLOY_HOOK_URL:-}" ]]; then
-  echo "ERRO: variável RENDER_DEPLOY_HOOK_URL não definida (configure o secret no GitHub)." >&2
+  echo "ERRO: variável RENDER_DEPLOY_HOOK_URL não definida (configure a variável de ambiente no CircleCI)." >&2
   exit 1
 fi
 

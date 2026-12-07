@@ -1,6 +1,7 @@
 """Testes de unidade do script de release (scripts/release.py)."""
 
 import pytest
+
 from scripts.release import (
     ReleaseError,
     atualizar_changelog,

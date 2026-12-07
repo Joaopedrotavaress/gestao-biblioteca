@@ -13,5 +13,7 @@ class Autor:
 
     def nome_citacao(self) -> str:
         """Retorna o nome no formato de citação ABNT: ``SOBRENOME, Prenomes``."""
-        # TODO(#11)
-        raise NotImplementedError
+        partes = self.nome.split()
+        if len(partes) <= 1:
+            return self.nome.strip().upper()
+        return f"{partes[-1].upper()}, {' '.join(partes[:-1])}"

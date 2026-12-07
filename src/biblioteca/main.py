@@ -5,23 +5,41 @@ Executar localmente::
     uvicorn biblioteca.main:create_app --factory --reload
 """
 
+import logging
 import os
+import time
+from collections.abc import Awaitable, Callable
 
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, Request, Response
+from sqlalchemy.exc import SQLAlchemyError
 
 from biblioteca import __version__
+from biblioteca.api.errors import registrar_handlers
 from biblioteca.api.routes import emprestimos, health, livros, multas, reservas, usuarios
 from biblioteca.config import Settings, get_settings
-from biblioteca.infra.database import build_engine, build_session_factory
+from biblioteca.infra.database import build_engine, build_session_factory, init_db
+from biblioteca.infra.logging import configurar_logging
+from biblioteca.infra.seed import popular_dados_demo
+
+logger = logging.getLogger("biblioteca.api")
 
 
-async def _nao_implementado_handler(request: Request, exc: Exception) -> JSONResponse:
-    """Converte ``NotImplementedError`` dos stubs do esqueleto em HTTP 501."""
-    return JSONResponse(
-        status_code=501,
-        content={"detail": "Funcionalidade ainda não implementada", "path": request.url.path},
+async def _registrar_requisicao(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    """Middleware: registra método, caminho, status e duração de cada requisição."""
+    inicio = time.perf_counter()
+    response = await call_next(request)
+    logger.info(
+        "requisição atendida",
+        extra={
+            "metodo": request.method,
+            "path": request.url.path,
+            "status": response.status_code,
+            "duracao_ms": round((time.perf_counter() - inicio) * 1000, 1),
+        },
     )
+    return response
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -31,6 +49,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     configurações próprias (ex.: banco SQLite em memória).
     """
     settings = settings or get_settings()
+    configurar_logging(settings.log_level)
 
     app = FastAPI(
         title=settings.app_name,
@@ -43,8 +62,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = engine
     app.state.session_factory = build_session_factory(engine)
 
-    # TODO(#18): registrar handlers de exceções de domínio, logging estruturado e seed.
-    app.add_exception_handler(NotImplementedError, _nao_implementado_handler)
+    try:
+        init_db(engine)
+        if settings.seed_demo and popular_dados_demo(app.state.session_factory):
+            logger.info("dados de demonstração inseridos")
+    except SQLAlchemyError:
+        # O serviço sobe mesmo assim: /health responde 503 e expõe o problema.
+        logger.exception("não foi possível inicializar o banco de dados")
+
+    registrar_handlers(app)
+    app.middleware("http")(_registrar_requisicao)
 
     app.include_router(health.router)
     app.include_router(livros.router)

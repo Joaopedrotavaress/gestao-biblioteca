@@ -150,7 +150,9 @@ def cmd_tag(args: argparse.Namespace) -> None:
         print(f"tag {tag} criada localmente (não enviada).")
         return
     _git("push", "origin", tag)
-    print(f"tag {tag} enviada: acompanhe o pipeline em {URL_REPO}/actions")
+    print(
+        f"tag {tag} enviada: acompanhe o pipeline em https://app.circleci.com/pipelines/github/gustavoprehl/gestao-biblioteca"
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -11,6 +11,9 @@ services:
     environment:
       APP_ENV: development
       LOG_LEVEL: INFO
+      SEED_DEMO: "true"
+      # Necessário para os testes de aceitação simularem atraso (X-Data-Simulada)
+      PERMITIR_DATA_SIMULADA: "true"
       # Postgres opcional: descomente o serviço "db" abaixo e use:
       # DATABASE_URL: postgresql+psycopg://biblioteca:biblioteca@db:5432/biblioteca
     volumes:

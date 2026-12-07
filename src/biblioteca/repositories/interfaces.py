@@ -5,8 +5,6 @@ Há duas implementações:
 
 * ``repositories/sqlalchemy/*`` — produção e testes de integração;
 * repositórios *fake* em memória — testes de unidade (issue #19).
-
-TODO(#16): revisar assinaturas junto com M2 (serviços) e M4 (fakes).
 """
 
 from typing import Protocol

@@ -1,6 +1,7 @@
 """Testes de unidade do script de requisitos mínimos (scripts/contar_requisitos.py)."""
 
 import pytest
+
 from scripts.contar_requisitos import (
     MARCADOR_FIM,
     MARCADOR_INICIO,

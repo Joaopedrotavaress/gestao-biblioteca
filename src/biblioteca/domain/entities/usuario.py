@@ -25,15 +25,12 @@ class Usuario:
 
     def limite_emprestimos(self, limite_base: int) -> int:
         """Limite de empréstimos simultâneos (professor: dobro do limite base)."""
-        # TODO(#11)
-        raise NotImplementedError
+        return limite_base * 2 if self.tipo is TipoUsuario.PROFESSOR else limite_base
 
     def prazo_dias(self, prazo_base: int) -> int:
         """Prazo de devolução em dias (professor: dobro do prazo base)."""
-        # TODO(#11)
-        raise NotImplementedError
+        return prazo_base * 2 if self.tipo is TipoUsuario.PROFESSOR else prazo_base
 
     def desativar(self) -> None:
         """Marca o usuário como inativo (não pode mais pegar emprestado)."""
-        # TODO(#11)
-        raise NotImplementedError
+        self.ativo = False

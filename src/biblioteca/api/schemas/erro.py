@@ -1,13 +1,21 @@
 """Formato padrão de erro da API."""
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class ErroResponse(BaseModel):
-    """Corpo das respostas 4xx/5xx de negócio.
+    """Corpo das respostas de erro de negócio (404, 409 e 422 de domínio)."""
 
-    TODO(#18): usar nos handlers globais e declarar em ``responses=`` das rotas.
-    """
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "codigo": "livro_indisponivel",
+                    "mensagem": "Não há exemplares disponíveis de 'Dom Casmurro'",
+                }
+            ]
+        }
+    )
 
     codigo: str
     mensagem: str

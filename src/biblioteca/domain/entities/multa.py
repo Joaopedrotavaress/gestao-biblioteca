@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
+from biblioteca.domain.exceptions import MultaJaPagaError
+
 
 @dataclass(slots=True)
 class Multa:
@@ -18,10 +20,10 @@ class Multa:
 
     def esta_paga(self) -> bool:
         """``True`` se já foi quitada."""
-        # TODO(#13)
-        raise NotImplementedError
+        return self.data_pagamento is not None
 
     def pagar(self, data: date) -> None:
-        """Registra o pagamento; levanta ``RegraDeNegocioError`` se já paga."""
-        # TODO(#13)
-        raise NotImplementedError
+        """Registra o pagamento; levanta ``MultaJaPagaError`` se já paga."""
+        if self.esta_paga():
+            raise MultaJaPagaError("Multa já foi paga")
+        self.data_pagamento = data

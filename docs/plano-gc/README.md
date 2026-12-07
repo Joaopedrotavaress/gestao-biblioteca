@@ -17,6 +17,7 @@ lang: pt-BR
 |---|---|---|---|
 | 0.1 | 30/11/2026 | @gustavoprehl | Esqueleto do plano (estrutura de seções) |
 | 1.0 | 30/11/2026 | @gustavoprehl | Primeira versão completa (issue #6) |
+| 1.1 | 06/12/2026 | @Joaopedrotavaress | Pipeline migrado para o CircleCI (ADR 0003); requisito não funcional e simulação de atraso na seção 9 |
 
 # 1. Introdução
 
@@ -36,8 +37,8 @@ entregue corresponde ao que foi planejado.
 * o código-fonte da API REST de gestão de biblioteca (livros, autores, usuários,
   empréstimos, reservas e multas), escrita em Python 3.12 com FastAPI;
 * os testes automatizados (unidade, integração e aceitação funcional e não funcional);
-* a infraestrutura como código: `Dockerfile`, `docker-compose.yml`, workflows do
-  GitHub Actions e scripts de implantação;
+* a infraestrutura como código: `Dockerfile`, `docker-compose.yml`, configuração do
+  CircleCI e scripts de implantação;
 * a documentação: README, CONTRIBUTING, CHANGELOG, ADRs, este plano e a apresentação;
 * os artefatos gerados: wheel/sdist, imagem Docker, PDF do plano e zip do repositório.
 
@@ -51,7 +52,7 @@ disco efêmero — ver ADR 0002).
 |---|---|---|
 | Plano de GC (PDF) | `docs/plano-gc/README.md` | `scripts/gerar_entregaveis.sh` / workflow `entregaveis` |
 | Repositório zipado | tag `v1.0.0` | `git archive` (mesmo script/workflow) |
-| Script de implantação do pipeline | `scripts/deploy.sh` + `.github/workflows/pipeline.yml` | versionados |
+| Script de implantação do pipeline | `scripts/deploy.sh` + `.circleci/config.yml` | versionados |
 | Slides (PDF, até 10 min) | `docs/apresentacao/` | issue #26 |
 
 ## 1.3 Definições e siglas
@@ -78,6 +79,26 @@ disco efêmero — ver ADR 0002).
 * Semantic Versioning 2.0.0 — <https://semver.org/lang/pt-BR/>
 * Keep a Changelog 1.1.0 — <https://keepachangelog.com/pt-BR/1.1.0/>
 * Conventional Commits 1.0.0 — <https://www.conventionalcommits.org/pt-br/v1.0.0/>
+* CircleCI — *Configuration reference* — <https://circleci.com/docs/configuration-reference/>
+
+## 1.5 Visão geral
+
+Este plano segue o modelo de Plano de Gerenciamento de Configuração do RUP indicado na
+disciplina, com as seções reorganizadas em uma numeração única. A correspondência é:
+
+| Seção do modelo (RUP) | Onde está neste plano |
+|---|---|
+| 1. Introdução (propósito, escopo, definições, referências, visão geral) | Seção 1 |
+| 2.1 Organização, responsabilidades e interfaces | Seção 2 |
+| 2.2 Ferramentas, ambiente e infraestrutura | Seção 3 |
+| 3.1.1 Métodos de identificação | Seção 4 |
+| 3.1.2 Linhas de base do projeto | Seção 5 |
+| 3.2 Configuração e controle de mudança (processo e CCB) | Seções 6 e 7 |
+| 3.3.1 Armazenamento de mídia e processo de release | Seções 8 e 9 |
+| 3.3.2 Relatórios e auditorias | Seções 10 e 11 |
+| 4. Marcos | Seção 12 |
+| 5. Treinamento e recursos | Seção 13 |
+| 6. Controle de software do subcontratante e do fornecedor | Seção 14 |
 
 # 2. Papéis e responsabilidades
 
@@ -88,7 +109,7 @@ disco efêmero — ver ADR 0002).
 | @ArtMix532 (M3) | Dev Backend — API e persistência | Rotas REST, schemas, injeção de dependências, ORM e repositórios | `src/biblioteca/api/`, `src/biblioteca/infra/`, `src/biblioteca/repositories/` |
 | @MateusRodrigu (M4) | QA — unidade e integração | Fixtures e fakes, testes de unidade e integração, gate de cobertura | `tests/unit/`, `tests/integration/`, `tests/conftest.py` |
 | @Joaopedrotavaress (M5) | QA — aceitação | Cenários BDD, steps contra o container, teste não funcional, apresentação | `tests/acceptance/`, `docs/apresentacao/` |
-| @kaiomayer (M6) | DevOps | Docker, pipeline de CI/CD, implantação no Render | `.github/workflows/`, `Dockerfile`, `docker-compose.yml`, `scripts/` |
+| @kaiomayer (M6) | DevOps | Docker, pipeline de CI/CD, implantação no Render | `.circleci/`, `.github/workflows/`, `Dockerfile`, `docker-compose.yml`, `scripts/` |
 
 A responsabilidade pelos ICs é aplicada automaticamente pelo arquivo `.github/CODEOWNERS`:
 o dono da área é solicitado como revisor sempre que um PR altera arquivos dela.
@@ -104,7 +125,8 @@ afetada pela mudança. Mudanças que afetam mais de uma área envolvem todos os 
 | Rastreamento de tarefas | GitHub Issues + Milestones | Uma issue por tarefa; 4 milestones até a entrega |
 | Quadro de acompanhamento | GitHub Projects (Kanban) | Colunas Backlog / To Do / In Progress / Review / Done |
 | Revisão de código | Pull Requests + CODEOWNERS | 1 aprovação antes do merge |
-| Integração e entrega contínua | GitHub Actions | `pipeline.yml` (commit → aceitação → lançamento) e `entregaveis.yml` |
+| Integração e entrega contínua | CircleCI | `.circleci/config.yml` (commit → aceitação → lançamento) |
+| Geração dos entregáveis | GitHub Actions | `entregaveis.yml` (PDF do plano e zip na Release) |
 | Registro de artefatos | GHCR | Imagens `sha-<commit>`, `latest`, `vX.Y.Z` |
 | Implantação | Render (plano free) + Docker Compose (local) | Serviço web baseado em imagem, acionado por deploy hook |
 | Linguagem e framework | Python 3.12, FastAPI, SQLAlchemy 2, Pydantic v2 | Aplicação |
@@ -133,7 +155,7 @@ afetada pela mudança. Mudanças que afetam mais de uma área envolvem todos os 
 | IC-BLD-01 | Definição do pacote e dependências | `pyproject.toml` | Build | M1 / M6 |
 | IC-BLD-02 | Imagem de execução | `Dockerfile`, `.dockerignore` | Build | M6 |
 | IC-BLD-03 | Implantação local | `docker-compose.yml`, `.env.example` | Build | M6 |
-| IC-CI-01 | Pipeline de implantação | `.github/workflows/pipeline.yml` | CI/CD | M6 |
+| IC-CI-01 | Pipeline de implantação | `.circleci/config.yml` | CI/CD | M6 |
 | IC-CI-02 | Geração de entregáveis | `.github/workflows/entregaveis.yml` | CI/CD | M1 |
 | IC-CI-03 | Scripts de implantação e smoke test | `scripts/deploy.sh`, `scripts/smoke_test.sh` | CI/CD | M6 |
 | IC-CI-04 | Hooks de qualidade e Dependabot | `.pre-commit-config.yaml`, `.github/dependabot.yml` | CI/CD | M6 |
@@ -252,8 +274,9 @@ pipeline, que impede a implantação de código que não passe nos testes.
 
 # 9. Pipeline de implantação
 
-Arquivo `.github/workflows/pipeline.yml`, disparado a cada push na `main` (e em tags).
-Em PRs roda apenas a etapa de commit.
+Arquivo `.circleci/config.yml` (CircleCI), disparado a cada push na `main` (e em tags
+`vX.Y.Z`). Nas demais branches roda apenas a etapa de commit. A decisão de usar o
+CircleCI está registrada no ADR 0003.
 
 ```
  push main
@@ -275,12 +298,23 @@ Em PRs roda apenas a etapa de commit.
 **Critérios de bloqueio:** qualquer falha de lint, tipagem, build, teste ou cobertura
 abaixo de 70% interrompe o pipeline na etapa de commit; uma falha em cenário de
 aceitação impede o lançamento. O princípio *build once, deploy many* garante que a
-imagem implantada é exatamente a que foi testada. O job de lançamento usa o
-environment `production`, o que permite exigir aprovação manual se necessário.
+imagem implantada é exatamente a que foi testada: ela passa da etapa de aceitação
+para a de lançamento pelo *workspace* do CircleCI. Se for preciso exigir aprovação
+manual, basta incluir um job `type: approval` antes do lançamento.
+
+**Requisito não funcional:** p95 da latência < 500 ms em `GET /health`, `GET /livros`
+e `POST /emprestimos` (50 requisições), verificado na etapa de aceitação; critério e
+resultados em `docs/desempenho.md`.
+
+**Simulação de atraso nos testes de aceitação:** o container de teste sobe com
+`PERMITIR_DATA_SIMULADA=true`, que habilita o cabeçalho `X-Data-Simulada`. A imagem é
+a mesma de produção; só a configuração do ambiente muda, e em produção o cabeçalho é
+recusado com 403.
 
 **Segredos:** nenhum segredo é versionado. O deploy hook do Render é o secret
 `RENDER_DEPLOY_HOOK_URL`; a URL pública é a variável `RENDER_APP_URL`; a publicação
-no GHCR usa o `GITHUB_TOKEN` efêmero do próprio Actions.
+no GHCR usa um Personal Access Token (`GHCR_USER`/`GHCR_TOKEN`). Todos ficam em
+*Project Settings → Environment Variables* do CircleCI, mascarados nos logs.
 
 # 10. Contabilização da situação (status accounting)
 
@@ -289,7 +323,7 @@ no GHCR usa o `GITHUB_TOKEN` efêmero do próprio Actions.
 | Estado de cada tarefa | GitHub Project (Kanban) | Responsável pela issue |
 | Progresso por etapa | Milestones M1–M4 (% de issues fechadas) | Automático |
 | Histórico de mudanças por IC | `git log` / histórico de PRs | Automático |
-| Resultado de build, testes e cobertura | Runs do GitHub Actions (resumo + artefatos) | Automático |
+| Resultado de build, testes e cobertura | Execuções do CircleCI (abas Tests e Artifacts) | Automático |
 | Versões publicadas | CHANGELOG, GitHub Releases, tags do GHCR | M1 / pipeline |
 | Versão em produção | `GET /health` (campos `version` e `commit`) | Pipeline |
 | Decisões de arquitetura | `docs/adr/` | Autor da decisão |
@@ -320,3 +354,37 @@ O checklist e o resultado ficam em `docs/plano-gc/auditoria.md`.
 | M2 - Desenvolvimento e Testes | 03/12/2026 | Serviços, repositórios, API, testes de unidade e integração; baseline B1 (`v0.2.0`) | #12–#14, #16–#18, #20, #21 |
 | M3 - Pipeline e Implantação | 05/12/2026 | Aceitação contra o container, gate de cobertura, deploy no Render | #22, #24, #25, #28–#30 |
 | M4 - Entrega e Apresentação | 06/12/2026 | Baseline B2 (`v1.0.0`), auditoria, PDF do plano, zip, slides | #8, #9, #10, #26 |
+
+# 13. Treinamento e recursos
+
+**Recursos.** Todas as ferramentas usadas são gratuitas para repositórios públicos:
+GitHub (repositório, issues, GHCR), CircleCI (plano *Free*), Render (plano *Free*) e
+Docker. Cada membro precisa apenas de Git, Python 3.12 e, opcionalmente, Docker.
+
+**Treinamento.** O conhecimento necessário está documentado no próprio repositório, e
+cada membro o lê antes da primeira contribuição:
+
+| Assunto | Material |
+|---|---|
+| Montar o ambiente e rodar as suítes | `README.md` (seção "Como rodar") e `Makefile` |
+| Fluxo de branches, commits e revisão | `CONTRIBUTING.md` |
+| Regras de negócio e rotas da API | `docs/casos-de-uso.md` |
+| Decisões de arquitetura e de pipeline | `docs/adr/` |
+| Configurar o CircleCI e o Render | `README.md` (seção "Pipeline de implantação") |
+
+Os hooks de pre-commit (ruff, mypy e validação de Conventional Commits) funcionam como
+treinamento contínuo: apontam o desvio no momento em que ele acontece.
+
+# 14. Controle de software de terceiros
+
+O projeto não tem subcontratantes. O software de terceiros é controlado assim:
+
+* **Bibliotecas Python:** declaradas em `pyproject.toml` com versão mínima; qualquer
+  inclusão ou atualização passa por PR e pelo pipeline completo.
+* **Imagem base Docker:** `python:3.12-slim`, fixada no `Dockerfile` (IC de infraestrutura).
+* **Atualizações:** o Dependabot abre PRs semanais para dependências Python e Docker;
+  só são integradas com o pipeline verde.
+* **Serviços externos** (CircleCI, GHCR, Render): a configuração de cada um é versionada
+  (`.circleci/config.yml`, `Dockerfile`, `scripts/deploy.sh`); os segredos ficam fora do
+  repositório. A lógica de implantação está em scripts, o que permite trocar de fornecedor
+  sem reescrever o pipeline (ver ADR 0003).

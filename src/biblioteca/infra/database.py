@@ -10,6 +10,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from biblioteca.infra.models import Base
+
 
 def build_engine(database_url: str) -> Engine:
     """Cria o engine adequado ao banco.
@@ -54,7 +56,5 @@ def check_connection(engine: Engine) -> bool:
 
 
 def init_db(engine: Engine) -> None:
-    """Cria as tabelas a partir dos modelos ORM."""
-    # TODO(#15): Base.metadata.create_all(engine) após definir os modelos;
-    # chamar a partir de create_app (ou de um lifespan).
-    raise NotImplementedError
+    """Cria as tabelas a partir dos modelos ORM (idempotente)."""
+    Base.metadata.create_all(engine)

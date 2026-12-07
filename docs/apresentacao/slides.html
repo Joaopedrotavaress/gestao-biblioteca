@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gestão de Biblioteca — Trabalho Prático 1 (G9)</title>
+<!-- Fonte dos slides. Gerar o PDF: abrir no navegador e imprimir em PDF (paisagem, sem margens),
+     ou: brave --headless --print-to-pdf=apresentacao.pdf --no-pdf-header-footer slides.html -->
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #1b2733; }
+  section {
+    width: 1280px; height: 720px; padding: 56px 72px 48px; position: relative;
+    page-break-after: always; overflow: hidden; background: #fbfaf7;
+  }
+  section:last-child { page-break-after: auto; }
+  h1 { font-size: 40px; margin: 0 0 6px; color: #12324a; letter-spacing: -0.5px; }
+  h2 { font-size: 21px; font-weight: 400; margin: 0 0 28px; color: #5b6b79; }
+  p, li { font-size: 22px; line-height: 1.42; }
+  ul { margin: 0; padding-left: 26px; }
+  li { margin-bottom: 9px; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.88em; background: #ece8df;
+         padding: 1px 6px; border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 19px; }
+  th { text-align: left; background: #12324a; color: #fff; padding: 9px 12px; font-weight: 600; }
+  td { padding: 8px 12px; border-bottom: 1px solid #ddd6c8; vertical-align: top; }
+  .rodape { position: absolute; left: 72px; right: 72px; bottom: 20px; font-size: 14px; color: #8a96a1;
+            display: flex; justify-content: space-between; }
+  .barra { position: absolute; left: 0; top: 0; width: 14px; height: 100%; background: #c8552b; }
+  .colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .cartao { background: #fff; border: 1px solid #ddd6c8; border-radius: 10px; padding: 18px 22px; }
+  .cartao h3 { margin: 0 0 8px; font-size: 21px; color: #c8552b; }
+  .cartao p, .cartao li { font-size: 18.5px; }
+  .etapas { display: grid; grid-template-columns: 1fr 44px 1fr 44px 1fr; align-items: stretch; margin-top: 8px; }
+  .seta { display: flex; align-items: center; justify-content: center; font-size: 34px; color: #c8552b; }
+  .num { font-size: 60px; font-weight: 700; color: #12324a; line-height: 1; }
+  .legenda { font-size: 17px; color: #5b6b79; }
+  .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 18px; }
+  .capa { background: #12324a; color: #fff; display: flex; flex-direction: column; justify-content: center; }
+  .capa h1 { color: #fff; font-size: 58px; }
+  .capa h2 { color: #c9d6e0; font-size: 25px; margin-bottom: 40px; }
+  .capa td { border-bottom: 1px solid #2f5370; color: #e8eef3; font-size: 19px; padding: 6px 12px 6px 0; }
+  .capa .rodape { color: #9db3c4; }
+  .destaque { color: #c8552b; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="capa">
+  <div class="barra"></div>
+  <h1>Gestão de Biblioteca</h1>
+  <h2>Trabalho Prático 1 — Gerência de Configuração e Evolução de Software<br>Grupo G9 · pipeline de implantação no CircleCI</h2>
+  <table style="width: 78%">
+    <tr><td>Gustavo Prehl</td><td>M1 — Gerente de Configuração / líder</td></tr>
+    <tr><td>@bacelete</td><td>M2 — Backend: domínio e serviços</td></tr>
+    <tr><td>@ArtMix532</td><td>M3 — Backend: API e persistência</td></tr>
+    <tr><td>@MateusRodrigu</td><td>M4 — QA: testes de unidade e integração</td></tr>
+    <tr><td>João Pedro Tavares</td><td>M5 — QA: testes de aceitação</td></tr>
+    <tr><td>@kaiomayer</td><td>M6 — DevOps: Docker, CI/CD e implantação</td></tr>
+  </table>
+  <div class="rodape"><span>PUC Minas · Engenharia de Software</span><span>Dezembro de 2026</span></div>
+</section>
+
+<!-- 2 -->
+<section>
+  <div class="barra"></div>
+  <h1>O sistema: uma API de biblioteca</h1>
+  <h2>Domínio pequeno, mas com regras de negócio que valem a pena testar</h2>
+  <div class="colunas">
+    <ul>
+      <li>Cadastro de <b>livros</b> (ISBN-13 validado), <b>autores</b> e <b>usuários</b></li>
+      <li><b>Empréstimo</b>: prazo de 14 dias, limite de 3 livros (professor: o dobro)</li>
+      <li><b>Multa</b>: R$ 1,00 por dia de atraso, com teto de R$ 50,00; multa pendente bloqueia novos empréstimos</li>
+      <li><b>Reserva</b>: fila por ordem de chegada (FIFO) para livros emprestados</li>
+      <li><b>Renovação</b>: uma vez, se não houver atraso nem fila</li>
+    </ul>
+    <div>
+      <div class="numeros" style="grid-template-columns: 1fr 1fr">
+        <div class="cartao"><div class="num">49</div><div class="legenda">arquivos Python em <code>src/</code> (mínimo: 10)</div></div>
+        <div class="cartao"><div class="num">149</div><div class="legenda">métodos e funções implementados (mínimo: 20)</div></div>
+        <div class="cartao"><div class="num">19</div><div class="legenda">rotas REST documentadas no OpenAPI</div></div>
+        <div class="cartao"><div class="num">207</div><div class="legenda">testes automatizados em três níveis</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="rodape"><span>Gestão de Biblioteca · G9</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section>
+  <div class="barra"></div>
+  <h1>Arquitetura e tecnologias</h1>
+  <h2>Camadas com dependências apontando para o domínio</h2>
+  <div class="colunas">
+    <table>
+      <tr><th>Camada</th><th>Responsabilidade</th></tr>
+      <tr><td><b>api</b></td><td>Rotas FastAPI, schemas Pydantic, injeção de dependências, erros → HTTP</td></tr>
+      <tr><td><b>services</b></td><td>Casos de uso; dependem só de interfaces (<code>Protocol</code>)</td></tr>
+      <tr><td><b>domain</b></td><td>Entidades, <code>ISBN</code>, <code>Email</code>, política e exceções — Python puro</td></tr>
+      <tr><td><b>repositories</b></td><td>SQLAlchemy 2 em produção; fakes em memória nos testes de unidade</td></tr>
+      <tr><td><b>infra</b></td><td>Engine, modelos ORM, logging JSON, dados de demonstração</td></tr>
+    </table>
+    <div>
+      <div class="cartao" style="margin-bottom: 16px">
+        <h3>Stack</h3>
+        <p>Python 3.12 · FastAPI · SQLAlchemy 2 · SQLite · Pydantic v2 · pytest · pytest-bdd · ruff · mypy (strict) · Docker · <b>CircleCI</b> · GHCR · Render</p>
+      </div>
+      <div class="cartao">
+        <h3>Decisão que pagou o investimento</h3>
+        <p>Relógio e política <b>injetáveis</b>: as regras de prazo e multa são testadas de forma determinística, sem esperar o tempo passar.</p>
+      </div>
+    </div>
+  </div>
+  <div class="rodape"><span>Gestão de Biblioteca · G9</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section>
+  <div class="barra"></div>
+  <h1>Plano de GC: itens de configuração e baselines</h1>
+  <h2>O que é controlado, como é identificado e quando vira referência</h2>
+  <div class="colunas">
+    <div>
+      <ul>
+        <li><b>27 itens de configuração</b> identificados (<code>IC-SRC</code>, <code>IC-TST</code>, <code>IC-CI</code>, <code>IC-DOC</code>…), cada um com dono</li>
+        <li>O próprio plano é um IC: muda por pull request</li>
+        <li>Itens <b>derivados</b> (wheel, imagem Docker, PDFs) não são versionados no Git: são reproduzíveis a partir de uma tag</li>
+        <li>Papéis: Gerente de Configuração, donos de área (CODEOWNERS) e CCB</li>
+      </ul>
+    </div>
+    <table>
+      <tr><th>Baseline</th><th>Tag</th><th>Conteúdo</th></tr>
+      <tr><td><b>B0</b> estrutural</td><td><code>v0.1.0</code></td><td>Esqueleto, <code>/health</code>, pipeline de ponta a ponta</td></tr>
+      <tr><td><b>B1</b> funcional</td><td><code>v0.2.0</code></td><td>Domínio, serviços, API e testes</td></tr>
+      <tr><td><b>B2</b> de entrega</td><td><code>v1.0.0</code></td><td>Versão entregue, auditada (física e funcional)</td></tr>
+    </table>
+  </div>
+  <p style="margin-top: 26px">Cada baseline corresponde a <span class="destaque">uma tag Git, uma entrada no CHANGELOG e uma imagem Docker</span> com o mesmo identificador.</p>
+  <div class="rodape"><span>Gestão de Biblioteca · G9</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section>
+  <div class="barra"></div>
+  <h1>Controle de mudanças</h1>
+  <h2>GitHub Flow, com rastreabilidade da issue até o commit</h2>
+  <div class="colunas">
+    <ul>
+      <li>Uma <b>issue por tarefa</b>, com responsável, milestone e dependências</li>
+      <li>Branch curta por issue (<code>feature/23-…</code>) → pull request com <code>Closes #23</code></li>
+      <li><b>Conventional Commits</b> validados por hook de pre-commit</li>
+      <li>Revisão obrigatória do dono da área (CODEOWNERS)</li>
+      <li>Depois de uma baseline: <b>Solicitação de Mudança</b> (<code>[SM]</code>) avaliada pelo CCB</li>
+      <li>Decisões de arquitetura registradas em <b>ADRs</b></li>
+    </ul>
+    <div>
+      <div class="cartao" style="margin-bottom: 16px">
+        <h3>Exemplo real de mudança controlada</h3>
+        <p>O tema do grupo no seminário passou a ser o CircleCI. A troca de ferramenta virou o <b>ADR 0003</b>, atualizou o IC do pipeline e o plano — sem alterar a aplicação nem os testes.</p>
+      </div>
+      <div class="cartao">
+        <h3>Rastreabilidade no código</h3>
+        <p>Pendências são escritas como <code># TODO(#17): …</code>, ligando cada trecho à issue que o resolve.</p>
+      </div>
+    </div>
+  </div>
+  <div class="rodape"><span>Gestão de Biblioteca · G9</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section>
+  <div class="barra"></div>
+  <h1>Versionamento e releases</h1>
+  <h2>SemVer com uma única fonte de verdade para a versão</h2>
+  <div class="colunas">
+    <ul>
+      <li>Versão em <code>src/biblioteca/__init__.py</code>: lida pelo empacotamento e exposta em <code>GET /health</code></li>
+      <li><code>fix</code> → PATCH · <code>feat</code> → MINOR · <code>feat!</code> → MAJOR</li>
+      <li><b>CHANGELOG</b> no formato <i>Keep a Changelog</i></li>
+      <li><code>scripts/release.py</code> prepara a versão e cria a tag anotada</li>
+      <li>A tag dispara o pipeline: imagem <code>:vX.Y.Z</code>, implantação e GitHub Release com o PDF do plano e o zip</li>
+    </ul>
+    <div class="cartao">
+      <h3>O que o <code>/health</code> responde</h3>
+      <p style="font-family: Consolas, monospace; font-size: 18px; line-height: 1.6">
+        {<br>
+        &nbsp;&nbsp;"status": "ok",<br>
+        &nbsp;&nbsp;"version": "0.1.0",<br>
+        &nbsp;&nbsp;"commit": "&lt;sha do commit implantado&gt;",<br>
+        &nbsp;&nbsp;"database": "ok"<br>
+        }
+      </p>
+      <p>O smoke test compara <code>commit</code> com o SHA que o pipeline acabou de implantar: sabemos <b>exatamente</b> o que está em produção.</p>
+    </div>
+  </div>
+  <div class="rodape"><span>Gestão de Biblioteca · G9</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section>
+  <div class="barra"></div>
+  <h1>Pipeline de implantação no CircleCI</h1>
+  <h2><code>.circleci/config.yml</code> — disparado a cada push; aceitação e lançamento só na <code>main</code> e em tags</h2>
+  <div class="etapas">
+    <div class="cartao">
+      <h3>1 · Commit</h3>
+      <ul>
+        <li>ruff (lint e formatação)</li>
+        <li>mypy em modo estrito</li>
+        <li><b>build</b>: wheel + sdist</li>
+        <li>testes de <b>unidade</b></li>
+        <li>testes de <b>integração</b></li>
+        <li>cobertura ≥ 70%</li>
+      </ul>
+    </div>
+    <div class="seta">→</div>
+    <div class="cartao">
+      <h3>2 · Aceitação</h3>
+      <ul>
+        <li>build da imagem Docker (uma vez)</li>
+        <li>sobe o container</li>
+        <li>aguarda o healthcheck</li>
+        <li><b>BDD</b> em Gherkin</li>
+        <li><b>desempenho</b>: p95 &lt; 500 ms</li>
+      </ul>
+    </div>
+    <div class="seta">→</div>
+    <div class="cartao">
+      <h3>3 · Lançamento</h3>
+      <ul>
+        <li>publica a <b>mesma imagem</b> no GHCR</li>
+        <li><code>scripts/deploy.sh</code> (Render)</li>
+        <li><code>scripts/smoke_test.sh</code></li>
+        <li>GitHub Release em tags</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top: 22px"><span class="destaque">Build once, deploy many:</span> a imagem aprovada na aceitação segue para o lançamento pelo <i>workspace</i> do CircleCI — o que vai para produção é exatamente o que foi testado.</p>
+  <div class="rodape"><span>Gestão de Biblioteca · G9</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section>
+  <div class="barra"></div>
+  <h1>Etapa de commit: testes de unidade e integração</h1>
+  <h2>Feedback em segundos, antes de construir qualquer imagem</h2>
+  <div class="numeros">
+    <div class="cartao"><div class="num">142</div><div class="legenda">testes de <b>unidade</b>: domínio e serviços com repositórios fake e relógio fixo</div></div>
+    <div class="cartao"><div class="num">36</div><div class="legenda">testes de <b>integração</b>: API + SQLAlchemy + SQLite em memória</div></div>
+    <div class="cartao"><div class="num">99%</div><div class="legenda">de cobertura de linhas e ramos (gate do pipeline: 70%)</div></div>
+    <div class="cartao"><div class="num">~5 s</div><div class="legenda">para rodar as duas suítes localmente</div></div>
+  </div>
+  <div class="colunas" style="margin-top: 26px">
+    <ul>
+      <li>Unidade cobre os <b>casos de borda</b>: último dia do prazo, teto da multa, limite por tipo de usuário</li>
+      <li>Os fakes guardam <b>cópias</b>, como um banco: esquecer de persistir uma alteração faz o teste falhar</li>
+    </ul>
+    <ul>
+      <li>Integração verifica o que a unidade não vê: transação desfeita em erro de negócio, restrições de unicidade, mapeamento ORM</li>
+      <li>Relatórios JUnit na aba <i>Tests</i> do CircleCI; cobertura em <i>Artifacts</i></li>
+    </ul>
+  </div>
+  <div class="rodape"><span>Gestão de Biblioteca · G9</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section>
+  <div class="barra"></div>
+  <h1>Etapa de aceitação: o sistema visto de fora</h1>
+  <h2>Os testes falam apenas HTTP com o container — o mesmo que será lançado</h2>
+  <div class="colunas">
+    <div>
+      <div class="cartao" style="margin-bottom: 16px">
+        <h3>Funcional — 26 cenários BDD em português</h3>
+        <p style="font-family: Consolas, monospace; font-size: 16.5px; line-height: 1.5">
+          Cenário: Devolução com atraso gera multa<br>
+          &nbsp;&nbsp;Dado que o usuário pegou o livro emprestado há 20 dias<br>
+          &nbsp;&nbsp;Quando o usuário devolve o livro<br>
+          &nbsp;&nbsp;Então deve ser gerada uma multa de "6.00"<br>
+          &nbsp;&nbsp;E o usuário não pode fazer novos empréstimos<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;até pagar a multa
+        </p>
+      </div>
+      <p style="font-size: 19px">Empréstimo, multa, limite, renovação, fila de reservas e cadastro. Cada cenário cria os próprios dados, porque o container é compartilhado.</p>
+    </div>
+    <div>
+      <table>
+        <tr><th>Não funcional (50 requisições)</th><th>p95</th><th>Limite</th></tr>
+        <tr><td><code>GET /health</code></td><td>1,9 ms</td><td>500 ms</td></tr>
+        <tr><td><code>GET /livros</code></td><td>3,8 ms</td><td>500 ms</td></tr>
+        <tr><td><code>POST /emprestimos</code></td><td>24,1 ms</td><td>500 ms</td></tr>
+      </table>
+      <p class="legenda" style="margin-top: 6px">Medição local contra servidor HTTP real, em 06/12/2026.</p>
+      <div class="cartao" style="margin-top: 14px">
+        <h3>Como simular 20 dias de atraso?</h3>
+        <p>Cabeçalho <code>X-Data-Simulada</code>, aceito só com <code>PERMITIR_DATA_SIMULADA=true</code>. Mesma imagem; em produção responde 403.</p>
+      </div>
+    </div>
+  </div>
+  <div class="rodape"><span>Gestão de Biblioteca · G9</span><span>9</span></div>
+</section>
+
+<!-- 10 -->
+<section>
+  <div class="barra"></div>
+  <h1>Lições aprendidas</h1>
+  <h2>O que levamos deste trabalho</h2>
+  <div class="colunas">
+    <ul>
+      <li><b>Comece pelo esqueleto que anda.</b> Ter o pipeline completo rodando só com o <code>/health</code> fez cada funcionalidade nova já nascer integrada e implantável.</li>
+      <li><b>Testabilidade é decisão de arquitetura.</b> Relógio e política injetáveis transformaram "esperar 20 dias" em uma linha de teste.</li>
+      <li><b>O pipeline não deve depender da ferramenta.</b> Como a lógica estava em scripts (<code>deploy.sh</code>, <code>smoke_test.sh</code>) e no Dockerfile, migrar do GitHub Actions para o CircleCI foi reescrever um arquivo.</li>
+    </ul>
+    <ul>
+      <li><b>Teste de aceitação precisa de dados isolados.</b> Ambiente compartilhado e fuso horário diferente entre o teste e o servidor quebram cenários que "funcionam na minha máquina".</li>
+      <li><b>Dependências entre tarefas são o maior risco do cronograma.</b> Os testes de aceitação dependiam da API, que dependia do domínio: explicitar isso nas issues ajudou, mas o trabalho ainda se acumulou no fim.</li>
+      <li><b>Configuração também é código.</b> Finais de linha (CRLF × LF) e variáveis de ambiente causaram mais retrabalho do que a regra de negócio — por isso viraram itens de configuração.</li>
+    </ul>
+  </div>
+  <div class="rodape"><span>Gestão de Biblioteca · G9 · github.com/gustavoprehl/gestao-biblioteca</span><span>10</span></div>
+</section>
+
+</body>
+</html>

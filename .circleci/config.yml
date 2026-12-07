@@ -1,0 +1,224 @@
+# Pipeline de implantação (CircleCI): commit -> aceitação -> lançamento.
+#
+# - Todo push (qualquer branch) roda a etapa de commit.
+# - Push na main e tags vX.Y.Z seguem para aceitação e lançamento.
+#
+# Variáveis de ambiente do projeto (Project Settings -> Environment Variables):
+#   GHCR_USER               usuário do GitHub dono do token
+#   GHCR_TOKEN              Personal Access Token com write:packages (e repo, para a Release)
+#   RENDER_DEPLOY_HOOK_URL  deploy hook do serviço no Render
+#   RENDER_APP_URL          URL pública do serviço (smoke test)
+# Sem elas, a etapa de lançamento avisa e pula o passo correspondente.
+version: 2.1
+
+executors:
+  python:
+    docker:
+      - image: cimg/python:3.12
+    resource_class: medium
+  vm:
+    machine:
+      image: ubuntu-2404:current
+    resource_class: medium
+
+# Filtros reutilizados pelos jobs do workflow
+somente-main-e-tags: &somente-main-e-tags
+  filters:
+    branches:
+      only: main
+    tags:
+      only: /^v\d+\.\d+\.\d+$/
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # ETAPA DE COMMIT: build + análise estática + testes de unidade e integração
+  # ---------------------------------------------------------------------------
+  commit-stage:
+    executor: python
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - pip-v1-{{ checksum "pyproject.toml" }}
+      - run:
+          name: Instalar dependências
+          command: |
+            python -m venv .venv
+            . .venv/bin/activate
+            pip install --upgrade pip
+            pip install -e ".[dev]"
+      - save_cache:
+          key: pip-v1-{{ checksum "pyproject.toml" }}
+          paths:
+            - ~/.cache/pip
+      - run:
+          name: Lint (ruff)
+          command: |
+            . .venv/bin/activate
+            ruff check .
+            ruff format --check .
+      - run:
+          name: Verificação de tipos (mypy)
+          command: |
+            . .venv/bin/activate
+            mypy
+      - run:
+          name: Build (wheel + sdist)
+          command: |
+            . .venv/bin/activate
+            python -m build
+      - run:
+          name: Testes de unidade e integração (cobertura >= 70%)
+          command: |
+            . .venv/bin/activate
+            mkdir -p reports
+            pytest -m "unit or integration" \
+              --cov --cov-report=term-missing --cov-report=xml:reports/coverage.xml \
+              --cov-report=html:reports/htmlcov --cov-fail-under=70 \
+              --junitxml=reports/junit-commit.xml
+      - store_test_results:
+          path: reports
+      - store_artifacts:
+          path: reports
+          destination: reports
+      - store_artifacts:
+          path: dist
+          destination: dist
+
+  # ---------------------------------------------------------------------------
+  # ETAPA DE TESTE DE ACEITAÇÃO: imagem Docker + BDD + desempenho
+  # ---------------------------------------------------------------------------
+  acceptance-stage:
+    executor: vm
+    steps:
+      - checkout
+      - run:
+          name: Build da imagem Docker
+          command: docker build --build-arg GIT_SHA="${CIRCLE_SHA1}" -t biblioteca:candidate .
+      - run:
+          name: Subir container
+          command: |
+            # PERMITIR_DATA_SIMULADA só existe neste ambiente de teste: habilita o
+            # cabeçalho X-Data-Simulada usado pelos cenários de atraso. Produção não o define.
+            docker run -d --name biblioteca -p 8000:8000 \
+              -e PERMITIR_DATA_SIMULADA=true biblioteca:candidate
+      - run:
+          name: Aguardar healthcheck
+          command: |
+            for i in $(seq 1 30); do
+              state=$(docker inspect --format '{{.State.Health.Status}}' biblioteca)
+              echo "tentativa $i: $state"
+              [ "$state" = "healthy" ] && exit 0
+              sleep 2
+            done
+            docker logs biblioteca
+            exit 1
+      - run:
+          name: Testes de aceitação (funcional BDD + não funcional)
+          command: |
+            mkdir -p reports
+            # Os testes rodam em um container Python 3.12 na rede do host e falam
+            # HTTP com o container da aplicação (caixa-preta).
+            docker run --rm --network host -v "$PWD":/work -w /work \
+              -e BASE_URL=http://localhost:8000 python:3.12-slim \
+              sh -c 'pip install --quiet -e ".[dev]" &&
+                     pytest -m acceptance -v -s --junitxml=reports/junit-acceptance.xml'
+      - run:
+          name: Logs do container
+          when: always
+          command: docker logs biblioteca || true
+      - run:
+          name: Exportar imagem aprovada
+          command: |
+            mkdir -p workspace
+            docker save biblioteca:candidate | gzip > workspace/image.tar.gz
+      - persist_to_workspace:
+          root: workspace
+          paths:
+            - image.tar.gz
+      - store_test_results:
+          path: reports
+      - store_artifacts:
+          path: reports
+          destination: reports
+
+  # ---------------------------------------------------------------------------
+  # ETAPA DE LANÇAMENTO: registro de imagens + deploy no Render + smoke test
+  # ---------------------------------------------------------------------------
+  release-stage:
+    executor: vm
+    steps:
+      - checkout
+      - attach_workspace:
+          at: workspace
+      - run:
+          name: Carregar e marcar a imagem aprovada
+          command: |
+            gunzip -c workspace/image.tar.gz | docker load
+            IMAGE_NAME="ghcr.io/$(echo "${CIRCLE_PROJECT_USERNAME}/${CIRCLE_PROJECT_REPONAME}" | tr '[:upper:]' '[:lower:]')"
+            TAGS="${IMAGE_NAME}:sha-${CIRCLE_SHA1:0:7}"
+            if [ "${CIRCLE_BRANCH}" = "main" ]; then TAGS="${TAGS} ${IMAGE_NAME}:latest"; fi
+            if [ -n "${CIRCLE_TAG}" ]; then TAGS="${TAGS} ${IMAGE_NAME}:${CIRCLE_TAG}"; fi
+            for t in $TAGS; do docker tag biblioteca:candidate "$t"; done
+            echo "export TAGS='${TAGS}'" >> "$BASH_ENV"
+            echo "export DEPLOY_IMAGE='${IMAGE_NAME}:sha-${CIRCLE_SHA1:0:7}'" >> "$BASH_ENV"
+      - run:
+          name: Publicar imagem no GHCR
+          command: |
+            if [ -z "${GHCR_TOKEN}" ] || [ -z "${GHCR_USER}" ]; then
+              echo "AVISO: GHCR_USER/GHCR_TOKEN não configurados - publicação ignorada."
+              exit 0
+            fi
+            echo "${GHCR_TOKEN}" | docker login ghcr.io -u "${GHCR_USER}" --password-stdin
+            for t in $TAGS; do docker push "$t"; done
+            echo "export PUBLICADO=true" >> "$BASH_ENV"
+      - run:
+          name: Deploy no Render
+          command: |
+            if [ "${PUBLICADO}" != "true" ] || [ -z "${RENDER_DEPLOY_HOOK_URL}" ]; then
+              echo "AVISO: imagem não publicada ou RENDER_DEPLOY_HOOK_URL ausente - deploy ignorado."
+              exit 0
+            fi
+            chmod +x scripts/deploy.sh
+            ./scripts/deploy.sh "${DEPLOY_IMAGE}"
+            echo "export IMPLANTADO=true" >> "$BASH_ENV"
+      - run:
+          name: Smoke test em produção
+          command: |
+            if [ "${IMPLANTADO}" != "true" ] || [ -z "${RENDER_APP_URL}" ]; then
+              echo "AVISO: sem deploy ou RENDER_APP_URL ausente - smoke test ignorado."
+              exit 0
+            fi
+            chmod +x scripts/smoke_test.sh
+            EXPECTED_COMMIT="${CIRCLE_SHA1}" TIMEOUT_SECONDS=900 \
+              ./scripts/smoke_test.sh "${RENDER_APP_URL}"
+      - run:
+          name: Criar GitHub Release (somente em tags)
+          command: |
+            if [ -z "${CIRCLE_TAG}" ] || [ -z "${GHCR_TOKEN}" ]; then
+              echo "Sem tag (ou sem token): nenhuma Release criada."
+              exit 0
+            fi
+            curl --fail --silent --show-error -X POST \
+              -H "Authorization: Bearer ${GHCR_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${CIRCLE_PROJECT_USERNAME}/${CIRCLE_PROJECT_REPONAME}/releases" \
+              -d "{\"tag_name\": \"${CIRCLE_TAG}\", \"name\": \"${CIRCLE_TAG}\", \"generate_release_notes\": true}" \
+              > /dev/null
+            echo "Release ${CIRCLE_TAG} criada."
+
+workflows:
+  pipeline:
+    jobs:
+      - commit-stage:
+          filters:
+            tags:
+              only: /^v\d+\.\d+\.\d+$/
+      - acceptance-stage:
+          requires:
+            - commit-stage
+          <<: *somente-main-e-tags
+      - release-stage:
+          requires:
+            - acceptance-stage
+          <<: *somente-main-e-tags

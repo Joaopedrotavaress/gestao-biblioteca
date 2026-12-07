@@ -10,6 +10,21 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ### Adicionado
 
 - `scripts/release.py` para automatizar o processo de release (`status`, `preparar`, `tag`), com testes de unidade.
+- Domínio completo: entidades, value objects `ISBN` e `Email`, exceções com código de erro estável.
+- Serviços de acervo, usuários, empréstimos (limite, prazo, renovação), multas (teto) e reservas (fila FIFO).
+- Persistência: modelos ORM completos, criação automática das tabelas e repositórios SQLAlchemy.
+- API REST completa com exemplos no OpenAPI, tratamento global de erros (`{codigo, mensagem}`), logging estruturado em JSON e dados de demonstração (`SEED_DEMO`).
+- Relógio simulado por requisição (`X-Data-Simulada`, só com `PERMITIR_DATA_SIMULADA=true`) para testar atrasos.
+- Testes: fakes e factories, 140+ testes de unidade, testes de integração da API e dos repositórios, 26 cenários BDD e teste de desempenho (p95) em `GET /livros` e `POST /emprestimos`.
+- Documentação: `docs/casos-de-uso.md`, `docs/desempenho.md`, ADR 0003 e slides da apresentação.
+
+### Alterado
+
+- Pipeline de implantação migrado do GitHub Actions para o **CircleCI** (`.circleci/config.yml`), tema do grupo no seminário.
+
+### Removido
+
+- Workflow `.github/workflows/pipeline.yml`, substituído pelo pipeline do CircleCI.
 
 ## [0.1.0] - 2026-11-30
 

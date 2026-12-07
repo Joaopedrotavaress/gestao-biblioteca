@@ -58,7 +58,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # A Release é criada pelo job release-stage do pipeline; aguarda até 30 min.
+          # A Release é criada pelo job release-stage do pipeline (CircleCI); aguarda até 30 min.
           for i in $(seq 1 60); do
             if gh release view "${GITHUB_REF_NAME}" > /dev/null 2>&1; then
               gh release upload "${GITHUB_REF_NAME}" dist/entregaveis/* --clobber

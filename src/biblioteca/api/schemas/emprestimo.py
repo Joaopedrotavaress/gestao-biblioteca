@@ -1,7 +1,4 @@
-"""DTOs de empréstimos, reservas e multas.
-
-TODO(#17): exemplos para o OpenAPI.
-"""
+"""DTOs de empréstimos, reservas e multas."""
 
 from datetime import date
 from decimal import Decimal
@@ -13,6 +10,8 @@ from biblioteca.domain.entities import StatusEmprestimo, StatusReserva
 
 class EmprestimoCreate(BaseModel):
     """Entrada para novo empréstimo."""
+
+    model_config = ConfigDict(json_schema_extra={"examples": [{"usuario_id": 1, "livro_id": 1}]})
 
     usuario_id: int
     livro_id: int
@@ -34,6 +33,8 @@ class EmprestimoRead(BaseModel):
 
 class ReservaCreate(BaseModel):
     """Entrada para nova reserva."""
+
+    model_config = ConfigDict(json_schema_extra={"examples": [{"usuario_id": 2, "livro_id": 1}]})
 
     usuario_id: int
     livro_id: int

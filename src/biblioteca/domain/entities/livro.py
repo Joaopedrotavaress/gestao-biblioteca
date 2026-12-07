@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 
 from biblioteca.domain.entities.autor import Autor
+from biblioteca.domain.exceptions import LivroIndisponivelError, ValidacaoError
 from biblioteca.domain.value_objects import ISBN
 
 
@@ -20,15 +21,22 @@ class Livro:
 
     def esta_disponivel(self) -> bool:
         """``True`` se houver pelo menos um exemplar disponível."""
-        # TODO(#11)
-        raise NotImplementedError
+        return self.exemplares_disponiveis > 0
 
     def retirar_exemplar(self) -> None:
         """Decrementa os disponíveis; levanta ``LivroIndisponivelError`` se zero."""
-        # TODO(#11)
-        raise NotImplementedError
+        if not self.esta_disponivel():
+            raise LivroIndisponivelError(f"Não há exemplares disponíveis de {self.titulo!r}")
+        self.exemplares_disponiveis -= 1
 
     def devolver_exemplar(self) -> None:
         """Incrementa os disponíveis sem ultrapassar ``exemplares_total``."""
-        # TODO(#11)
-        raise NotImplementedError
+        if self.exemplares_disponiveis < self.exemplares_total:
+            self.exemplares_disponiveis += 1
+
+    def adicionar_exemplares(self, quantidade: int) -> None:
+        """Aumenta o total e o disponível (``quantidade >= 1``)."""
+        if quantidade < 1:
+            raise ValidacaoError("A quantidade de exemplares deve ser pelo menos 1")
+        self.exemplares_total += quantidade
+        self.exemplares_disponiveis += quantidade

@@ -1,5 +1,7 @@
 # ADR 0002 — Pipeline no GitHub Actions com imagem no GHCR e deploy no Render
 
+> **Atualização (06/12/2026):** a ferramenta de CI/CD passou a ser o CircleCI — ver [ADR 0003](0003-migracao-do-pipeline-para-circleci.md). GHCR e Render continuam valendo.
+
 - **Status:** aceito
 - **Data:** 2026-11-30
 

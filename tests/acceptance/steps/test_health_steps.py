@@ -16,11 +16,6 @@ def consultar_saude(api: httpx.Client) -> httpx.Response:
     return api.get("/health")
 
 
-@then(parsers.parse("a resposta deve ter o código {codigo:d}"))
-def verificar_codigo(resposta: httpx.Response, codigo: int) -> None:
-    assert resposta.status_code == codigo
-
-
 @then(parsers.parse('o status informado deve ser "{status}"'))
 def verificar_status(resposta: httpx.Response, status: str) -> None:
     assert resposta.json()["status"] == status
