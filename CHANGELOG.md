@@ -9,6 +9,7 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- Demonstração ao vivo do pipeline no CircleCI na apresentação de 09/12.
 - `scripts/release.py` para automatizar o processo de release (`status`, `preparar`, `tag`), com testes de unidade.
 - Domínio completo: entidades, value objects `ISBN` e `Email`, exceções com código de erro estável.
 - Serviços de acervo, usuários, empréstimos (limite, prazo, renovação), multas (teto) e reservas (fila FIFO).
