@@ -1,6 +1,6 @@
 # 📚 Gestão de Biblioteca — API REST
 
-[![CircleCI](https://dl.circleci.com/status-badge/img/gh/gustavoprehl/gestao-biblioteca/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/gustavoprehl/gestao-biblioteca/tree/main)
+[![CircleCI](https://dl.circleci.com/status-badge/img/gh/Joaopedrotavaress/gestao-biblioteca/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/Joaopedrotavaress/gestao-biblioteca/tree/main)
 
 Trabalho da disciplina **Gerência de Configuração e Evolução de Software** (PUC Minas).
 API para gestão de livros, autores, usuários, empréstimos, reservas e multas, com
